@@ -1,6 +1,6 @@
 # Assignment 0：用 AI 学 AI —— 我的个人工作流
 
-> 姓名：待填写　学号：待填写　GitHub：[@bhqmz1](https://github.com/bhqmz1)　日期：2026-09-19
+> 姓名：严晨杰　学号：2024591027　GitHub：[@bhqmz1](https://github.com/bhqmz1)　日期：2026-09-19
 >
 > 仓库：`bhqmz1/assignment`　·　提交 tag：`assignment-zero`
 
