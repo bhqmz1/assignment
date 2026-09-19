@@ -10,25 +10,52 @@
 
 | 层次 | 工具 | 为什么选它 |
 | --- | --- | --- |
-| 对话与思考 | ChatGPT 等通用对话模型 | 概念澄清快，适合问"我到底卡在哪"；写东西时打磨措辞也顺手 |
-| 能动手的智能体 | Codex（桌面版，Agent 形态） | 关键差别是它能读写本机文件、执行命令、直接操作 GitHub。对话式 AI 给我建议，它能真的把事做完并当场验证 |
+| 会思考的模型 | DeepSeek（`deepseek-v4-flash` / `deepseek-v4-pro`） | 概念澄清快，适合问"我到底卡在哪"；写东西时打磨措辞也顺手，而且成本可控 |
+| 能动手的智能体 | Codex 桌面版（Agent 形态，背后跑 DeepSeek） | 关键差别是它能读写本机文件、执行命令、直接操作 GitHub。对话式 AI 给我建议，它能真的把事做完并当场验证 |
 | 手脚 | GitHub CLI（`gh`）+ `git` | 不是 AI 工具，但它是 AI 的手：登录、克隆私有仓库、加协作者、推送、打 tag |
 
 选择逻辑很直接：学习里最难的不是"不知道概念"，而是"知道概念但做不出来"。纯对话式 AI 通常停在"你可以试试 X"；Agent 式 AI 能走到"我试了 X，报错是 Y，于是换成 Z，结果通过"。第二层的价值就在这段闭环里。
 
 ## 2. 如何配置与访问
 
-这一节是我花时间最多、收获也最大的部分，因为踩的坑全在环境细节上。
+这一节我花时间最多，收获也最大。分两件事：先把 Codex 装上、把背后回话的模型换成 DeepSeek，再让它能访问我的 GitHub。
 
-**账号与访问。** 仓库是私有的，所以我先用 `gh auth login --web` 走设备码登录：终端给出一个一次性验证码，我在浏览器里授权，全程不用手输密码或 token。登录态用 `GH_CONFIG_DIR` 指到工作目录，避免污染系统配置；AI 随后用 GitHub 的 token 作为 HTTP 头完成克隆和推送。
+### 2.1 装 Codex，把内置模型换成 DeepSeek
 
-**三个真实的坑。** 这三个都不是"AI 不够聪明"，而是环境本身有问题，靠一条条排除解决的：
+Codex 默认接的是 OpenAI 的模型，我改用 DeepSeek。做法是在 `~/.codex/config.toml` 里声明一个自定义 provider：
 
-1. **TLS 握手失败。** 系统 git 配的是 `http.sslbackend=schannel`，这台机器上握手直接报 `SEC_E_NO_CREDENTIALS`。判断方法很关键：我们用一个公开仓库做对照实验，确认网络是通的、只有 TLS 栈坏了，于是改用 `-c http.sslBackend=openssl` 绕过。
-2. **缺 remote helper。** 克隆时报 `git: 'remote-https' is not a git command`，但 `ls-remote` 又能跑。排查发现 helper 文件不在 git 的 exec-path 里，而在 `mingw64\bin`，显式设置 `GIT_EXEC_PATH` 后恢复。
-3. **凭据助手静默退出。** 用 `gh auth git-credential` 作 credential helper 时，git 直接以退出码 128 结束、没有任何报错。换成把 token 放进 `http.extraHeader`，问题消失。
+```toml
+model_provider = "custom"
+model = "deepseek-v4-flash"
+model_reasoning_effort = "high"
 
-**一个额外限制。** 沙箱默认关闭网络，每次访问外部服务都要显式申请权限；浏览器也不能由沙箱进程自动打开，我是手动复制验证码完成的授权。这些限制反而让我养成了一个习惯：动手之前先确认"我现在到底有没有权限做这件事"。
+[model_providers.custom]
+name = "deepseek"
+base_url = "https://api.deepseek.com"
+wire_api = "responses"
+requires_openai_auth = false
+experimental_bearer_token = "<DeepSeek API Key>"
+```
+
+三个关键点，理解它们比记住配置本身更重要：
+
+- `base_url` 指向 DeepSeek 的兼容端点，`wire_api = "responses"` 告诉 Codex 用 Responses 协议跟它对话。协议对得上，Codex 的工具调用、沙箱、界面就全都不用改。
+- `requires_openai_auth = false` 的意思是"不再走 OpenAI 账号认证"，改用 Bearer token，也就是 DeepSeek 的 API Key。
+- 另外配了一个模型目录文件（`model_catalog_json`），把 DeepSeek 的模型名映射到 Codex 认识的模型元数据上，于是我能像切官方模型一样在 `deepseek-v4-flash` 和 `deepseek-v4-pro` 之间切换。
+
+我借助 cc-switch 这类配置切换工具管理这份文件：切换供应商时它自动改写配置并生成模型目录，省掉了手改 TOML、以及切回官方模型时忘记备份的麻烦。
+
+换完的效果我很喜欢：**界面、工具链、工作流都没变，变的只是背后回话的模型。** 这份报告本身，就是在换成 DeepSeek 之后的 Codex 里写完的。
+
+### 2.2 让它能访问我的 GitHub
+
+仓库是私有的，所以先用 `gh auth login --web` 走设备码登录：终端给出一次性验证码，我在浏览器里授权，不用手输密码或 token。之后 AI 用 token 完成克隆、推送。真正花时间的是三个环境坑，都不是"AI 不够聪明"，而是环境本身有问题：
+
+1. **TLS 握手失败。** 系统 git 配的 `http.sslbackend=schannel` 在这台机器上报 `SEC_E_NO_CREDENTIALS`。靠一个公开仓库做对照实验，才确认网络是通的、坏的只是 TLS 栈，于是用 `-c http.sslBackend=openssl` 绕过。
+2. **缺 remote helper。** 克隆报 `git: 'remote-https' is not a git command`，但 `ls-remote` 又能跑——helper 文件不在 git 的 exec-path 里，显式设置 `GIT_EXEC_PATH` 后恢复。
+3. **凭据助手静默退出。** 用 `gh auth git-credential` 作 credential helper，git 直接以退出码 128 结束、没有任何报错；把 token 放进 `http.extraHeader` 就正常了。
+
+另外沙箱默认关闭网络，每次访问外部服务都要显式申请权限。这个限制反而让我养成一个习惯：动手之前先确认"我现在到底有没有权限做这件事"。
 
 ## 3. 测试了哪些任务
 
@@ -68,4 +95,3 @@
 ## 6. 声明
 
 本报告由我主导、AI 协助起草完成：选题、结构、要点和最终判断由我负责，措辞和排版借助了 AI，文中所有技术细节都来自本人实际操作并经过验证。
-
