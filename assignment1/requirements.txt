@@ -1,0 +1,9 @@
+# 本项目只依赖 Python 3.8+ 标准库，无需 pip 安装任何第三方包。
+#
+# 说明：
+#   * 游戏逻辑 / AI / 实验脚本：仅使用标准库（random、time、threading、
+#     importlib、statistics、argparse、pathlib、queue 等）；
+#   * 图形界面 gui.py 使用 Python 自带的 tkinter（Linux 上如缺失可
+#     `sudo apt install python3-tk`）。
+#
+# 因此本文件留空（没有第三方依赖），保留它是为了符合作业要求的目录结构。
