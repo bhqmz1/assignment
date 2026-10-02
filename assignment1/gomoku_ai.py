@@ -45,9 +45,14 @@ WHITE = 2
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
 
 # 评估分数全部使用精确整数，避免深层搜索中大量加减带来的浮点误差累积。
-# 棋型分级的公比为 100：window_value = 100^own * (10 + 5 * 开口端数) / 10，
-# 这里统一乘 10 以保持整数运算。
-OPEN_UNIT = 5           # 每个“开口端”的加成（配合 OPEN_BASE 使用）
+# 窗口分值 = w[own] × (OPEN_BASE + OPEN_UNIT × 开口端数) / OPEN_BASE，
+# 其中 w[m] = WEIGHT_BASE^m，相邻连子数相差 100 倍。
+#
+# OPEN_UNIT 决定“活棋 / 眠棋”的区分度：窗口两端都开口的活棋得
+# (OPEN_BASE + 2×OPEN_UNIT)/OPEN_BASE 倍分。第二版取 5（活棋仅为眠棋的 2 倍，
+# 区分过弱）；本版取 20，活棋是眠棋的 5 倍、单开口的 3 倍，更符合
+# “活三远比眠三有价值、活四基本等于胜”的棋理。
+OPEN_UNIT = 20          # 每个“开口端”的加成（配合 OPEN_BASE 使用）
 OPEN_BASE = 10
 DEFENCE_MUL = 11        # 评估对手威胁的权重 11/10 = 1.1（略偏防守）
 DEFENCE_DIV = 10
@@ -116,9 +121,17 @@ class _Engine:
         for m in range(1, k + 1):
             self.w[m] = weight_base ** m
         self.win = 100 ** (k + 1)
-        # “平静局面”阈值：只要某一方存在 K-1 连的活窗口，其棋型总分至少达到
-        # open_base * w[K-1]，因此总分低于该阈值时不可能有一步成 K 连的着法。
-        self.threat_threshold = self.w[k - 1] * open_base if k >= 2 else 1
+        # 棋型类别计数（K 自适应，用于“K-1 连活棋 / 双活三”等威胁识别）：
+        #   four_open   —— 窗口内己方 K-1 子且两端开口（活四；出现两个即成杀）
+        #   four_closed —— 窗口内己方 K-1 子且只一端开口（冲四，可被堵）
+        #   three_open  —— 窗口内己方 K-2 子且两端开口（活三，可发展成活四）
+        # 只要 four_open + four_closed > 0，就说明该方存在“一步成 K 连”的着法，
+        # 因此它同时充当 O(1) 的“局面是否平静”判据（静态搜索的门控）。
+        self.four_open = [0, 0, 0]
+        self.four_closed = [0, 0, 0]
+        self.three_open = [0, 0, 0]
+        self.threat_win = self.win // 4         # 双四（活四/双冲四）≈ 必胜
+        self.threat_three = self.win // 64      # 双活三 ≈ 强威胁
         self._build_lines()
         self._build_neighbors(radius)
 
@@ -194,16 +207,26 @@ class _Engine:
             return self.win
         return self.w[own] * mult
 
-    def line_score_full(self, lid, role):
-        """完整重算某条线对 role 的得分（初始化与自检用）。"""
+    def line_stats(self, lid, role):
+        """完整重算某条线对 ``role`` 的全部统计量。
+
+        返回 ``(窗口总分, 活四数, 冲四数, 活三数)``。棋型类别全部以 K 为参数，
+        自动适配任意连珠数：
+
+        * **活四 / 冲四**：长度 K 的窗口内己方子数恰为 ``K-1``（再落一子即
+          成 K 连）；窗口两端都开口记作活四，只一端开口记作冲四。
+        * **活三**：窗口内己方子数恰为 ``K-2`` 且窗口两端开口，即“K-2 连活棋”，
+          再补一子就能变成活四。
+
+        “两端开口”指窗口两端之外的第一格为空，这正是活棋与眠棋的差别。
+        """
         line = self.lines[lid]
         length = len(line)
         k = self.k
         if length < k:
-            return 0
+            return 0, 0, 0, 0
         cells = self.cells
         w = self.w
-        win = self.win
         open_base = self.open_base
         open_unit = self.open_unit
         own = opp = 0
@@ -214,6 +237,7 @@ class _Engine:
             elif v:
                 opp += 1
         total = 0
+        four_open = four_closed = three_open = 0
         for start in range(length - k + 1):
             if start:
                 v = cells[line[start - 1]]
@@ -226,18 +250,34 @@ class _Engine:
                     own += 1
                 elif v:
                     opp += 1
-            if opp == 0 and own > 0:
-                mult = open_base
-                if start > 0 and cells[line[start - 1]] == EMPTY:
-                    mult += open_unit
-                if start + k < length and cells[line[start + k]] == EMPTY:
-                    mult += open_unit
-                total += win if own >= k else w[own] * mult
-        return total
+            if opp or own <= 0:
+                continue
+            if own >= k:                      # 已成 K 连
+                total += self.win
+                continue
+            opens = 0
+            if start > 0 and cells[line[start - 1]] == EMPTY:
+                opens += 1
+            if start + k < length and cells[line[start + k]] == EMPTY:
+                opens += 1
+            total += w[own] * (open_base + open_unit * opens)
+            if own == k - 1:
+                if opens == 2:
+                    four_open += 1
+                else:
+                    four_closed += 1
+            elif own == k - 2 and opens == 2:
+                three_open += 1
+        return total, four_open, four_closed, three_open
+
+    def line_score_full(self, lid, role):
+        """完整重算某条线对 role 的得分（初始化与自检用）。"""
+        return self.line_stats(lid, role)[0]
 
     def line_delta(self, lid, pos, placed, role):
         """在 ``lid`` 线的 ``pos`` 处放上 ``placed`` 色棋子后，该线对 ``role``
-        的得分变化。代价为 O(K)。
+        的统计量变化，返回 ``(分数增量, 活四增量, 冲四增量, 活三增量)``。
+        代价为 O(K)。
 
         需要更新的窗口有两类：
 
@@ -249,7 +289,7 @@ class _Engine:
         length = len(line)
         k = self.k
         if length < k:
-            return 0
+            return 0, 0, 0, 0
         lo = pos - k
         if lo < 0:
             lo = 0
@@ -257,7 +297,7 @@ class _Engine:
         if hi > length - k:
             hi = length - k
         if hi < lo:
-            return 0
+            return 0, 0, 0, 0
         cells = self.cells
         w = self.w
         win = self.win
@@ -272,6 +312,7 @@ class _Engine:
             elif v:
                 opp += 1
         delta = 0
+        d_four_open = d_four_closed = d_three_open = 0
         for start in range(lo, hi + 1):
             if start > lo:
                 v = cells[line[start - 1]]
@@ -302,12 +343,53 @@ class _Engine:
                 own_old, opp_old = own, opp
             if opp_old == 0 and own_old > 0:
                 delta -= win if own_old >= k else w[own_old] * mult_old
-        return delta
+            # 棋型类别的增量（新状态添上、旧状态减去）
+            if not opp and 0 < own < k:
+                opens = (mult_new - open_base) // open_unit
+                if own == k - 1:
+                    if opens == 2:
+                        d_four_open += 1
+                    else:
+                        d_four_closed += 1
+                elif own == k - 2 and opens == 2:
+                    d_three_open += 1
+            if not opp_old and 0 < own_old < k:
+                opens_old = (mult_old - open_base) // open_unit
+                if own_old == k - 1:
+                    if opens_old == 2:
+                        d_four_open -= 1
+                    else:
+                        d_four_closed -= 1
+                elif own_old == k - 2 and opens_old == 2:
+                    d_three_open -= 1
+        return delta, d_four_open, d_four_closed, d_three_open
 
     def evaluate(self, player):
-        """从 ``player``（轮走方）视角的静态评估值。"""
-        return (self.total[player] * self.def_div
-                - self.total[3 - player] * self.def_mul)
+        """从 ``player``（轮走方）视角的静态评估值。
+
+        在“棋型窗口加权和”之外，额外识别两类**组合威胁**（作业要求里
+        “K-1 连活棋”一类的启发式）：
+
+        * 出现两个及以上“四”类窗口（活四，或两条线各一个冲四）——对手只能堵一
+          个，等价于必胜，给接近取胜量级的加分；
+        * 出现四个及以上“活三”窗口（相当于双活三）——同样是双威胁，给较小加分。
+
+        对手的同类威胁按防守权重（略大于 1）扣分，使 AI 在均势时优先化解威胁。
+        """
+        other = 3 - player
+        score = (self.total[player] * self.def_div
+                 - self.total[other] * self.def_mul)
+        four_mine = self.four_open[player] + self.four_closed[player]
+        four_theirs = self.four_open[other] + self.four_closed[other]
+        if four_mine >= 2:
+            score += self.threat_win * self.def_div
+        if four_theirs >= 2:
+            score -= self.threat_win * self.def_mul
+        if self.three_open[player] >= 4:
+            score += self.threat_three * self.def_div
+        if self.three_open[other] >= 4:
+            score -= self.threat_three * self.def_mul
+        return score
 
     # ---------------------------------------------------------------- 落子
     def _touch(self, idx, sign):
@@ -366,18 +448,40 @@ class _Engine:
         self.stones += 1
         other = 3 - player
         total = self.total
+        four_open = self.four_open
+        four_closed = self.four_closed
+        three_open = self.three_open
         for lid, pos in self.cell_lines[idx]:
-            total[player] += self.line_delta(lid, pos, player, player)
-            total[other] += self.line_delta(lid, pos, player, other)
+            ds, dfo, dfc, dto = self.line_delta(lid, pos, player, player)
+            total[player] += ds
+            four_open[player] += dfo
+            four_closed[player] += dfc
+            three_open[player] += dto
+            ds, dfo, dfc, dto = self.line_delta(lid, pos, player, other)
+            total[other] += ds
+            four_open[other] += dfo
+            four_closed[other] += dfc
+            three_open[other] += dto
         return self.is_win_at(idx, player)
 
     def remove(self, idx, player):
         """撤销落子并还原评估分数。"""
         other = 3 - player
         total = self.total
+        four_open = self.four_open
+        four_closed = self.four_closed
+        three_open = self.three_open
         for lid, pos in self.cell_lines[idx]:
-            total[player] -= self.line_delta(lid, pos, player, player)
-            total[other] -= self.line_delta(lid, pos, player, other)
+            ds, dfo, dfc, dto = self.line_delta(lid, pos, player, player)
+            total[player] -= ds
+            four_open[player] -= dfo
+            four_closed[player] -= dfc
+            three_open[player] -= dto
+            ds, dfo, dfc, dto = self.line_delta(lid, pos, player, other)
+            total[other] -= ds
+            four_open[other] -= dfo
+            four_closed[other] -= dfc
+            three_open[other] -= dto
         self.cells[idx] = EMPTY
         self.hash ^= self.zobr[player][idx]
         self.stones -= 1
@@ -423,10 +527,20 @@ class _Engine:
         self.nearby1 = {j for j in range(n * n)
                         if nb1[j] > 0 and cells[j] == EMPTY}
         total = [0, 0, 0]
+        four_open = [0, 0, 0]
+        four_closed = [0, 0, 0]
+        three_open = [0, 0, 0]
         for lid in range(len(self.lines)):
-            total[BLACK] += self.line_score_full(lid, BLACK)
-            total[WHITE] += self.line_score_full(lid, WHITE)
+            for role in (BLACK, WHITE):
+                score, fo, fc, to = self.line_stats(lid, role)
+                total[role] += score
+                four_open[role] += fo
+                four_closed[role] += fc
+                three_open[role] += to
         self.total = total
+        self.four_open = four_open
+        self.four_closed = four_closed
+        self.three_open = three_open
 
 
 # --------------------------------------------------------------------------- #
@@ -455,7 +569,7 @@ class GomokuAI:
     SEARCH_DEPTH_LIMIT = None
     MAX_DEPTH = 16
     TIME_RESERVE = 0.4          # 为协议开销预留的秒数（上限）
-    TIME_FRACTION = 0.90        # 最多使用时限的比例
+    TIME_FRACTION = 0.80        # 最多使用时限的比例（留有 20% 余量，不顶格）
     SEED_BASE = 20260928        # 根节点同分着法随机打散的种子（便于复现）
     BRANCH_CAP = {1: 6, 2: 8, 3: 10, 4: 12}
     DEFAULT_BRANCH_CAP = 14
@@ -487,6 +601,7 @@ class GomokuAI:
         self._history = [[0] * (self.board_size ** 2) for _ in range(3)]
         self._deadline = 0.0
         self._nodes = 0
+        self._partial = None        # 被时限中断时，本层已搜完的最优根着法
         self.stats = {"calls": 0, "nodes": 0, "time": 0.0, "depth": 0,
                       "last_nodes": 0}
 
@@ -534,9 +649,16 @@ class GomokuAI:
         pv_move = None                                      # 上一轮迭代的最佳着法
 
         for depth in range(1, depth_limit + 1):
+            self._partial = None
             try:
                 idx, val = self._root_search(depth, player, pv_move)
             except _TimeUp:
+                # 本层被时限中断：根着法都是用完整窗口搜索的，因此“已搜完的
+                # 根着法中的最优者”依然可靠，用来更新结果不会比上一层差。
+                partial = self._partial
+                if partial is not None and partial[1] > best_val:
+                    best_idx, best_val = partial
+                    pv_move = best_idx
                 break
             if idx is None:
                 break
@@ -544,13 +666,13 @@ class GomokuAI:
             pv_move = idx
             reached = depth
             used = time.perf_counter() - start
-            step = used - last_time
-            ratio = (used / last_time) if last_time > 1e-6 else 4.0
-            ratio = min(max(ratio, 1.5), 8.0)
             last_time = used
             if best_val >= engine.win // 2:                 # 已找到必胜路线
                 break
-            if used + step * ratio > budget:                # 下一层大概率超时
+            # 只要还剩一成以上预算就继续尝试更深一层：即便这一层搜不完，
+            # 也会被时限中断并保留“已搜完的最佳根着法”，不会超时判负，
+            # 因此把预算用满比提前收手更划算。
+            if budget - used < max(0.02, budget * 0.10):
                 break
 
         if best_idx is None:
@@ -595,6 +717,7 @@ class GomokuAI:
                 best_idx = idx
                 if value > alpha:
                     alpha = value
+                self._partial = (best_idx, best_val)       # 中断时可用
         return best_idx, best_val
 
     def _search(self, depth, alpha, beta, player):
@@ -656,10 +779,10 @@ class GomokuAI:
         if ext <= 0:
             return self.engine.evaluate(player)
         engine = self.engine
-        # 平静局面快速判定：若双方的棋型总分都还不到“K-1 连窗口”的量级，
-        # 则不可能存在“一步成 K 连”的着法，直接返回静态评估（O(1)）。
-        if engine.total[1] < engine.threat_threshold \
-                and engine.total[2] < engine.threat_threshold:
+        # 平静局面判定（O(1)）：只要某一方存在“四”类窗口，就意味着该方有
+        # 一步成 K 连的着法，必须继续延伸；否则局面平静，直接返回静态评估。
+        if (engine.four_open[1] + engine.four_closed[1]
+                + engine.four_open[2] + engine.four_closed[2]) == 0:
             return engine.evaluate(player)
         forced = self._forced_moves(player)
         if not forced:

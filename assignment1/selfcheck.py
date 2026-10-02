@@ -28,12 +28,29 @@ import gomoku_ai as ai_module                                       # noqa: E402
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
 
 
-def full_totals(engine):
+def full_stats(engine):
+    """按棋盘全量重算：返回 (棋型总分, 活四数, 冲四数, 活三数)。"""
     totals = [0, 0, 0]
+    four_open = [0, 0, 0]
+    four_closed = [0, 0, 0]
+    three_open = [0, 0, 0]
     for lid in range(len(engine.lines)):
-        totals[1] += engine.line_score_full(lid, 1)
-        totals[2] += engine.line_score_full(lid, 2)
-    return totals
+        for role in (1, 2):
+            score, fo, fc, to = engine.line_stats(lid, role)
+            totals[role] += score
+            four_open[role] += fo
+            four_closed[role] += fc
+            three_open[role] += to
+    return totals, four_open, four_closed, three_open
+
+
+def stats_match(engine):
+    """增量维护的统计量与全量重算是否完全一致。"""
+    totals, four_open, four_closed, three_open = full_stats(engine)
+    return (engine.total == totals
+            and engine.four_open == four_open
+            and engine.four_closed == four_closed
+            and engine.three_open == three_open)
 
 
 def rule_win(board, r, c, player, k):
@@ -67,9 +84,10 @@ def test_incremental(n, k, steps, seed):
         idx = r * n + c
         won = engine.place(idx, player)
         placed.append((idx, player))
-        ref = full_totals(engine)
-        if engine.total[1] != ref[1] or engine.total[2] != ref[2]:
-            print(f"[FAIL] n={n} k={k} 第 {len(placed)} 手增量评估与全量不一致")
+        if not stats_match(engine):
+            print(f"[FAIL] n={n} k={k} 第 {len(placed)} 手增量统计与全量不一致 "
+                  f"(total={engine.total}, 活四={engine.four_open}, "
+                  f"冲四={engine.four_closed}, 活三={engine.three_open})")
             return False
         if engine.hash != hash_of(engine, board):
             print(f"[FAIL] n={n} k={k} 第 {len(placed)} 手 Zobrist 哈希不一致")
@@ -83,8 +101,7 @@ def test_incremental(n, k, steps, seed):
         idx, player = placed.pop()
         engine.remove(idx, player)
         board[idx // n][idx % n] = 0
-        ref = full_totals(engine)
-        if engine.total[1] != ref[1] or engine.total[2] != ref[2]:
+        if not stats_match(engine):
             print(f"[FAIL] n={n} k={k} 撤销后评估不一致")
             return False
         if engine.hash != hash_of(engine, board):
