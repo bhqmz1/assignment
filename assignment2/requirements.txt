@@ -1,0 +1,14 @@
+# 作业二依赖说明
+#
+#   * naive_bayes.py / bayes_net.py  —— 提交给评测程序的两个模型，**只依赖 NumPy**，
+#     不使用 sklearn.naive_bayes、pgmpy、bnlearn 等任何现成的贝叶斯实现；
+#   * main.py / experiments.py      —— 训练评估与画图，额外需要 Matplotlib；
+#   * scipy.ndimage 是**可选**的：存在时仅用于加速连通域标注，
+#     缺失时 bayes_net 会自动切换到自实现的向量化 min-传播算法（结果完全一致，
+#     见 selfcheck.py 的一致性检查）。
+
+numpy>=1.20
+matplotlib>=3.4
+
+# 可选（仅加速特征提取，不安装也能正常运行）
+# scipy>=1.6

@@ -1,0 +1,33 @@
+# 课程课件（体积大，不入库）
+课件/
+
+# 作业题目 / 讲义 PDF
+*.pdf
+
+# 课程提供的原始代码与压缩包
+assignment1/arena.py
+assignment1/assignment-1-code/
+assignment-1-code/
+*.zip
+
+# Python 产物
+__pycache__/
+*.py[cod]
+
+# 临时文件与探测目录
+*.tmp
+_probe/
+assignment2/_scratch/
+
+# 课程提供的 MNIST 数据集（作业要求：原始数据不入库）
+assignment2-data/
+assignment2/assignment2-data/
+
+# macOS 压缩包残留
+__MACOSX/
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
