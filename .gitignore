@@ -1,6 +1,9 @@
 # 课程课件（体积大，不入库）
 课件/
 
+# 课程学习手册仓库（独立 Git 仓库，不纳入本仓库）
+BME1322-2026F-ShanghaiTech/
+
 # 作业题目 / 讲义 PDF
 *.pdf
 
@@ -18,6 +21,8 @@ __pycache__/
 *.tmp
 _probe/
 assignment2/_scratch/
+assignment3/extracted/
+assignment3/tmp/
 
 # 课程提供的 MNIST 数据集（作业要求：原始数据不入库）
 assignment2-data/
