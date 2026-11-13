@@ -1,0 +1,18 @@
+{
+  "classification_best_auc": 0.91116,
+  "regression_best_r2": 0.524346,
+  "baseline_max_abs_difference": 0.0,
+  "figures": [
+    "classification_summary.png",
+    "feature_ablation.png",
+    "label_distribution.png",
+    "linear_c_auc.png",
+    "oldpeak_by_class.png",
+    "pruned_tree.png",
+    "random_split_r2.png",
+    "rbf_gamma_gap.png",
+    "rbf_grid_auc.png",
+    "ridge_alpha_path.png",
+    "tree_depth_scan.png"
+  ]
+}

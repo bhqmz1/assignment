@@ -1,0 +1,151 @@
+{
+  "label_counts": {
+    "0": 164,
+    "1": 55,
+    "2": 36,
+    "3": 35,
+    "4": 13
+  },
+  "positive_rate": 0.458746,
+  "negative_count": 164,
+  "positive_count": 139,
+  "missing": {
+    "ca": 4,
+    "thal": 2
+  },
+  "feature_summary": [
+    {
+      "feature": "age",
+      "minimum": 29.0,
+      "median": 56.0,
+      "maximum": 77.0,
+      "missing": 0
+    },
+    {
+      "feature": "sex",
+      "minimum": 0.0,
+      "median": 1.0,
+      "maximum": 1.0,
+      "missing": 0
+    },
+    {
+      "feature": "cp",
+      "minimum": 1.0,
+      "median": 3.0,
+      "maximum": 4.0,
+      "missing": 0
+    },
+    {
+      "feature": "trestbps",
+      "minimum": 94.0,
+      "median": 130.0,
+      "maximum": 200.0,
+      "missing": 0
+    },
+    {
+      "feature": "chol",
+      "minimum": 126.0,
+      "median": 241.0,
+      "maximum": 564.0,
+      "missing": 0
+    },
+    {
+      "feature": "fbs",
+      "minimum": 0.0,
+      "median": 0.0,
+      "maximum": 1.0,
+      "missing": 0
+    },
+    {
+      "feature": "restecg",
+      "minimum": 0.0,
+      "median": 1.0,
+      "maximum": 2.0,
+      "missing": 0
+    },
+    {
+      "feature": "thalach",
+      "minimum": 71.0,
+      "median": 153.0,
+      "maximum": 202.0,
+      "missing": 0
+    },
+    {
+      "feature": "exang",
+      "minimum": 0.0,
+      "median": 0.0,
+      "maximum": 1.0,
+      "missing": 0
+    },
+    {
+      "feature": "oldpeak",
+      "minimum": 0.0,
+      "median": 0.8,
+      "maximum": 6.2,
+      "missing": 0
+    },
+    {
+      "feature": "slope",
+      "minimum": 1.0,
+      "median": 2.0,
+      "maximum": 3.0,
+      "missing": 0
+    },
+    {
+      "feature": "ca",
+      "minimum": 0.0,
+      "median": 0.0,
+      "maximum": 3.0,
+      "missing": 4
+    },
+    {
+      "feature": "thal",
+      "minimum": 3.0,
+      "median": 3.0,
+      "maximum": 7.0,
+      "missing": 2
+    }
+  ],
+  "top_correlations": [
+    {
+      "first": "oldpeak",
+      "second": "slope",
+      "absolute_r": 0.577537
+    },
+    {
+      "first": "age",
+      "second": "thalach",
+      "absolute_r": 0.393806
+    },
+    {
+      "first": "thalach",
+      "second": "slope",
+      "absolute_r": 0.385601
+    },
+    {
+      "first": "cp",
+      "second": "exang",
+      "absolute_r": 0.38406
+    },
+    {
+      "first": "sex",
+      "second": "thal",
+      "absolute_r": 0.380936
+    },
+    {
+      "first": "thalach",
+      "second": "exang",
+      "absolute_r": 0.378103
+    },
+    {
+      "first": "age",
+      "second": "ca",
+      "absolute_r": 0.362605
+    },
+    {
+      "first": "thalach",
+      "second": "oldpeak",
+      "absolute_r": 0.343085
+    }
+  ]
+}

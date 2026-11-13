@@ -27,6 +27,8 @@ assignment3/tmp/
 # 课程提供的 MNIST 数据集（作业要求：原始数据不入库）
 assignment2-data/
 assignment2/assignment2-data/
+assignment4/assignment4-data/
+assignment4/tmp/
 
 # macOS 压缩包残留
 __MACOSX/

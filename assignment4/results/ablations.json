@@ -1,0 +1,717 @@
+{
+  "baseline_check": {
+    "rows": [
+      {
+        "task": "cls",
+        "method": "KNN (k=5)",
+        "metric": "accuracy",
+        "reference": 0.821803,
+        "mine": 0.821803,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "KNN (k=5)",
+        "metric": "precision",
+        "reference": 0.824888,
+        "mine": 0.824888,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "KNN (k=5)",
+        "metric": "recall",
+        "reference": 0.777249,
+        "mine": 0.777249,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "KNN (k=5)",
+        "metric": "f1",
+        "reference": 0.799504,
+        "mine": 0.799504,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "KNN (k=5)",
+        "metric": "auc",
+        "reference": 0.881985,
+        "mine": 0.881985,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "Naive Bayes",
+        "metric": "accuracy",
+        "reference": 0.854645,
+        "mine": 0.854645,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Naive Bayes",
+        "metric": "precision",
+        "reference": 0.863163,
+        "mine": 0.863163,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Naive Bayes",
+        "metric": "recall",
+        "reference": 0.820106,
+        "mine": 0.820106,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Naive Bayes",
+        "metric": "f1",
+        "reference": 0.838457,
+        "mine": 0.838457,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "Naive Bayes",
+        "metric": "auc",
+        "reference": 0.902211,
+        "mine": 0.902211,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Logistic Regression",
+        "metric": "accuracy",
+        "reference": 0.831585,
+        "mine": 0.831585,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Logistic Regression",
+        "metric": "precision",
+        "reference": 0.830438,
+        "mine": 0.830438,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Logistic Regression",
+        "metric": "recall",
+        "reference": 0.798413,
+        "mine": 0.798413,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Logistic Regression",
+        "metric": "f1",
+        "reference": 0.812617,
+        "mine": 0.812617,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Logistic Regression",
+        "metric": "auc",
+        "reference": 0.911631,
+        "mine": 0.911631,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (linear)",
+        "metric": "accuracy",
+        "reference": 0.834863,
+        "mine": 0.834863,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (linear)",
+        "metric": "precision",
+        "reference": 0.836711,
+        "mine": 0.836711,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (linear)",
+        "metric": "recall",
+        "reference": 0.798413,
+        "mine": 0.798413,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (linear)",
+        "metric": "f1",
+        "reference": 0.815262,
+        "mine": 0.815262,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (linear)",
+        "metric": "auc",
+        "reference": 0.910463,
+        "mine": 0.910463,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (RBF)",
+        "metric": "accuracy",
+        "reference": 0.838087,
+        "mine": 0.838087,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (RBF)",
+        "metric": "precision",
+        "reference": 0.852606,
+        "mine": 0.852606,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (RBF)",
+        "metric": "recall",
+        "reference": 0.783862,
+        "mine": 0.783862,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (RBF)",
+        "metric": "f1",
+        "reference": 0.815278,
+        "mine": 0.815278,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "SVM (RBF)",
+        "metric": "auc",
+        "reference": 0.897508,
+        "mine": 0.897508,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Decision Tree (d=3)",
+        "metric": "accuracy",
+        "reference": 0.778634,
+        "mine": 0.778634,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Decision Tree (d=3)",
+        "metric": "precision",
+        "reference": 0.766305,
+        "mine": 0.766305,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "Decision Tree (d=3)",
+        "metric": "recall",
+        "reference": 0.74709,
+        "mine": 0.74709,
+        "difference": -0.0
+      },
+      {
+        "task": "cls",
+        "method": "Decision Tree (d=3)",
+        "metric": "f1",
+        "reference": 0.755238,
+        "mine": 0.755238,
+        "difference": 0.0
+      },
+      {
+        "task": "cls",
+        "method": "Decision Tree (d=3)",
+        "metric": "auc",
+        "reference": 0.809088,
+        "mine": 0.809088,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Linear Regression",
+        "metric": "r2",
+        "reference": 0.522537,
+        "mine": 0.522537,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Linear Regression",
+        "metric": "mae",
+        "reference": 0.634911,
+        "mine": 0.634911,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Linear Regression",
+        "metric": "rmse",
+        "reference": 0.842442,
+        "mine": 0.842442,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "Ridge (alpha=1)",
+        "metric": "r2",
+        "reference": 0.52276,
+        "mine": 0.52276,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "Ridge (alpha=1)",
+        "metric": "mae",
+        "reference": 0.634785,
+        "mine": 0.634785,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Ridge (alpha=1)",
+        "metric": "rmse",
+        "reference": 0.842275,
+        "mine": 0.842275,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Lasso (alpha=0.01)",
+        "metric": "r2",
+        "reference": 0.525461,
+        "mine": 0.525461,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Lasso (alpha=0.01)",
+        "metric": "mae",
+        "reference": 0.632992,
+        "mine": 0.632992,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "Lasso (alpha=0.01)",
+        "metric": "rmse",
+        "reference": 0.840237,
+        "mine": 0.840237,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "SVR (RBF, C=1)",
+        "metric": "r2",
+        "reference": 0.43059,
+        "mine": 0.43059,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "SVR (RBF, C=1)",
+        "metric": "mae",
+        "reference": 0.65973,
+        "mine": 0.65973,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "SVR (RBF, C=1)",
+        "metric": "rmse",
+        "reference": 0.913401,
+        "mine": 0.913401,
+        "difference": 0.0
+      },
+      {
+        "task": "reg",
+        "method": "Regression Tree (d=3)",
+        "metric": "r2",
+        "reference": 0.29215,
+        "mine": 0.29215,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "Regression Tree (d=3)",
+        "metric": "mae",
+        "reference": 0.712077,
+        "mine": 0.712077,
+        "difference": -0.0
+      },
+      {
+        "task": "reg",
+        "method": "Regression Tree (d=3)",
+        "metric": "rmse",
+        "reference": 1.013903,
+        "mine": 1.013903,
+        "difference": 0.0
+      }
+    ],
+    "maximum_abs_difference": 0.0,
+    "within_tolerance": true
+  },
+  "feature_ablation": [
+    {
+      "task": "classification",
+      "model": "SVM-linear",
+      "subset": "all_13",
+      "accuracy": 0.844754,
+      "precision": 0.866493,
+      "recall": 0.784127,
+      "f1": 0.821905,
+      "auc": 0.91116
+    },
+    {
+      "task": "classification",
+      "model": "SVM-linear",
+      "subset": "without_ca_thal",
+      "accuracy": 0.798743,
+      "precision": 0.852525,
+      "recall": 0.683862,
+      "f1": 0.756381,
+      "auc": 0.865654
+    },
+    {
+      "task": "classification",
+      "model": "SVM-rbf",
+      "subset": "all_13",
+      "accuracy": 0.848087,
+      "precision": 0.872476,
+      "recall": 0.784127,
+      "f1": 0.82484,
+      "auc": 0.908592
+    },
+    {
+      "task": "classification",
+      "model": "SVM-rbf",
+      "subset": "without_ca_thal",
+      "accuracy": 0.798907,
+      "precision": 0.835217,
+      "recall": 0.705556,
+      "f1": 0.763231,
+      "auc": 0.864534
+    },
+    {
+      "task": "regression",
+      "model": "Regression tree",
+      "subset": "all_13",
+      "r2": 0.29215,
+      "mae": 0.712077,
+      "rmse": 1.013903
+    },
+    {
+      "task": "regression",
+      "model": "Regression tree",
+      "subset": "without_ca_thal",
+      "r2": 0.337606,
+      "mae": 0.715035,
+      "rmse": 0.981965
+    },
+    {
+      "task": "regression",
+      "model": "Ridge",
+      "subset": "all_13",
+      "r2": 0.524346,
+      "mae": 0.633793,
+      "rmse": 0.841125
+    },
+    {
+      "task": "regression",
+      "model": "Ridge",
+      "subset": "without_ca_thal",
+      "r2": 0.388495,
+      "mae": 0.730959,
+      "rmse": 0.951839
+    }
+  ],
+  "preprocessing": [
+    {
+      "kernel": "linear",
+      "standardized": true,
+      "best_C": 0.01,
+      "auc": 0.91116,
+      "accuracy": 0.844754,
+      "f1": 0.821905
+    },
+    {
+      "kernel": "linear",
+      "standardized": false,
+      "best_C": 1.0,
+      "auc": 0.908709,
+      "accuracy": 0.834809,
+      "f1": 0.813491
+    },
+    {
+      "kernel": "rbf",
+      "standardized": true,
+      "best_C": 1.0,
+      "auc": 0.908592,
+      "accuracy": 0.848087,
+      "f1": 0.82484
+    },
+    {
+      "kernel": "rbf",
+      "standardized": false,
+      "best_C": 0.1,
+      "auc": 0.622785,
+      "accuracy": 0.541257,
+      "f1": 0.0
+    }
+  ],
+  "random_splits": {
+    "rows": [
+      {
+        "seed": 0,
+        "r2": 0.136487,
+        "test_positive_fraction": 0.42623,
+        "test_grade_counts": [
+          35,
+          13,
+          6,
+          4,
+          3
+        ],
+        "max_abs_error": 3.333333
+      },
+      {
+        "seed": 1,
+        "r2": 0.191036,
+        "test_positive_fraction": 0.442623,
+        "test_grade_counts": [
+          34,
+          11,
+          6,
+          8,
+          2
+        ],
+        "max_abs_error": 2.810345
+      },
+      {
+        "seed": 2,
+        "r2": 0.315068,
+        "test_positive_fraction": 0.393443,
+        "test_grade_counts": [
+          37,
+          13,
+          5,
+          5,
+          1
+        ],
+        "max_abs_error": 2.456522
+      },
+      {
+        "seed": 3,
+        "r2": 0.167623,
+        "test_positive_fraction": 0.442623,
+        "test_grade_counts": [
+          34,
+          6,
+          7,
+          10,
+          4
+        ],
+        "max_abs_error": 3.914894
+      },
+      {
+        "seed": 4,
+        "r2": 0.117538,
+        "test_positive_fraction": 0.47541,
+        "test_grade_counts": [
+          32,
+          11,
+          7,
+          8,
+          3
+        ],
+        "max_abs_error": 4.0
+      },
+      {
+        "seed": 5,
+        "r2": 0.29005,
+        "test_positive_fraction": 0.377049,
+        "test_grade_counts": [
+          38,
+          8,
+          8,
+          6,
+          1
+        ],
+        "max_abs_error": 2.713115
+      },
+      {
+        "seed": 6,
+        "r2": 0.142769,
+        "test_positive_fraction": 0.42623,
+        "test_grade_counts": [
+          35,
+          11,
+          8,
+          5,
+          2
+        ],
+        "max_abs_error": 3.333333
+      },
+      {
+        "seed": 7,
+        "r2": 0.154394,
+        "test_positive_fraction": 0.52459,
+        "test_grade_counts": [
+          29,
+          13,
+          9,
+          9,
+          1
+        ],
+        "max_abs_error": 3.0
+      },
+      {
+        "seed": 8,
+        "r2": 0.177111,
+        "test_positive_fraction": 0.459016,
+        "test_grade_counts": [
+          33,
+          16,
+          4,
+          6,
+          2
+        ],
+        "max_abs_error": 3.0
+      },
+      {
+        "seed": 9,
+        "r2": -0.200833,
+        "test_positive_fraction": 0.508197,
+        "test_grade_counts": [
+          30,
+          15,
+          9,
+          7,
+          0
+        ],
+        "max_abs_error": 3.5
+      }
+    ],
+    "minimum": -0.200833,
+    "maximum": 0.315068,
+    "std": 0.139035,
+    "mean": 0.149124,
+    "fixed_cv_r2": 0.29215
+  },
+  "poly_ridge": {
+    "rows": [
+      {
+        "alpha": 1.0,
+        "r2": 0.276525,
+        "mae": 0.772906,
+        "rmse": 1.021547
+      },
+      {
+        "alpha": 10.0,
+        "r2": 0.426927,
+        "mae": 0.684204,
+        "rmse": 0.916821
+      },
+      {
+        "alpha": 100.0,
+        "r2": 0.507876,
+        "mae": 0.635806,
+        "rmse": 0.854913
+      },
+      {
+        "alpha": 1000.0,
+        "r2": 0.520821,
+        "mae": 0.636403,
+        "rmse": 0.848193
+      }
+    ],
+    "best": {
+      "alpha": 1000.0,
+      "r2": 0.520821,
+      "mae": 0.636403,
+      "rmse": 0.848193
+    }
+  },
+  "regression_as_classifier": {
+    "models": {
+      "regression_tree": {
+        "auc": 0.827579,
+        "thresholds": [
+          {
+            "threshold": 0.3,
+            "accuracy": 0.716172,
+            "f1": 0.736196,
+            "predicted_positive": 187
+          },
+          {
+            "threshold": 0.5,
+            "accuracy": 0.79538,
+            "f1": 0.776978,
+            "predicted_positive": 139
+          },
+          {
+            "threshold": 0.7,
+            "accuracy": 0.792079,
+            "f1": 0.772563,
+            "predicted_positive": 138
+          },
+          {
+            "threshold": 1.0,
+            "accuracy": 0.782178,
+            "f1": 0.748092,
+            "predicted_positive": 123
+          }
+        ]
+      },
+      "ridge": {
+        "auc": 0.909853,
+        "thresholds": [
+          {
+            "threshold": 0.3,
+            "accuracy": 0.722772,
+            "f1": 0.76,
+            "predicted_positive": 211
+          },
+          {
+            "threshold": 0.5,
+            "accuracy": 0.775578,
+            "f1": 0.78882,
+            "predicted_positive": 183
+          },
+          {
+            "threshold": 0.7,
+            "accuracy": 0.821782,
+            "f1": 0.817568,
+            "predicted_positive": 157
+          },
+          {
+            "threshold": 1.0,
+            "accuracy": 0.851485,
+            "f1": 0.828897,
+            "predicted_positive": 124
+          }
+        ]
+      }
+    },
+    "svm_linear": {
+      "auc": 0.909414,
+      "accuracy": 0.844884,
+      "f1": 0.822642,
+      "C": 0.01
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "max_depth": 3,
+      "r2": 0.29215,
+      "mae": 0.712077,
+      "large_error_count": 73,
+      "large_error_fraction": 0.240924,
+      "squared_error_share": 0.839762,
+      "absolute_error_share": 0.611617,
+      "worst_true": 4.0,
+      "worst_prediction": 0.204918,
+      "worst_abs_error": 3.795082
+    },
+    {
+      "max_depth": 4,
+      "r2": 0.284241,
+      "mae": 0.69395,
+      "large_error_count": 67,
+      "large_error_fraction": 0.221122,
+      "squared_error_share": 0.825217,
+      "absolute_error_share": 0.600265,
+      "worst_true": 4.0,
+      "worst_prediction": 0.272727,
+      "worst_abs_error": 3.727273
+    },
+    {
+      "max_depth": 5,
+      "r2": 0.17689,
+      "mae": 0.717008,
+      "large_error_count": 68,
+      "large_error_fraction": 0.224422,
+      "squared_error_share": 0.838764,
+      "absolute_error_share": 0.625527,
+      "worst_true": 4.0,
+      "worst_prediction": 0.2,
+      "worst_abs_error": 3.8
+    }
+  ]
+}
